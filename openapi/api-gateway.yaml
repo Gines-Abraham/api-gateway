@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info:
+  title: API Gateway
+  version: 1.0.0
+  description: |
+    Contrato de la capa de enrutamiento y seguridad del API Gateway.
+    El gateway enruta solicitudes a servicios downstream y no define sus
+    operaciones, modelos de datos ni códigos de respuesta. Esos detalles
+    deben documentarse en los contratos de cada servicio destino.
+servers:
+  - url: http://localhost:8080
+    description: Instancia local
+tags:
+  - name: Autenticación
+    description: Rutas hacia auth-service.
+  - name: Clientes
+    description: Rutas hacia customer-service.
+  - name: Cuentas
+    description: Rutas hacia account-service.
+  - name: Créditos
+    description: Rutas hacia credit-service.
+  - name: Tarjetas
+    description: Rutas hacia card-service.
+  - name: Billeteras
+    description: Rutas hacia yanki-service.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token JWT firmado con RSA. El gateway valida firma, issuer
+        (`bank-auth-service`) y audience (`bank-api`).
+paths:
+  /api/v1/auth:
+    description: Prefijo de enrutamiento de auth-service.
+    x-gateway-route-pattern: /api/v1/auth/**
+    x-downstream-service: auth-service
+    x-public-paths:
+      - /api/v1/auth/login
+      - /api/v1/auth/register
+    x-authentication: |
+      Solo las rutas exactas /login y /register están exentas de autenticación.
+      El resto de solicitudes se deniega por la configuración actual del gateway.
+  /api/v1/customers:
+    description: Prefijo de enrutamiento de customer-service.
+    x-gateway-route-pattern: /api/v1/customers/**
+    x-downstream-service: customer-service
+    x-authentication: bearerAuth
+  /api/v1/accounts:
+    description: Prefijo de enrutamiento de account-service.
+    x-gateway-route-pattern: /api/v1/accounts/**
+    x-downstream-service: account-service
+    x-authentication: bearerAuth
+  /api/v1/credits:
+    description: Prefijo de enrutamiento de credit-service.
+    x-gateway-route-pattern: /api/v1/credits/**
+    x-downstream-service: credit-service
+    x-authentication: bearerAuth
+  /api/v1/cards:
+    description: Prefijo de enrutamiento de card-service.
+    x-gateway-route-pattern: /api/v1/cards/**
+    x-downstream-service: card-service
+    x-authentication: bearerAuth
+  /api/v1/wallets:
+    description: Prefijo de enrutamiento de yanki-service.
+    x-gateway-route-pattern: /api/v1/wallets/**
+    x-downstream-service: yanki-service
+    x-authentication: bearerAuth
+x-gateway:
+  behavior: Transparent pass-through; the gateway does not define HTTP methods or payloads.
+  service-discovery: Eureka
+  unmatched-paths: denied
